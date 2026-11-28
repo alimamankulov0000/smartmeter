@@ -176,6 +176,9 @@ canvas{width:100%;height:240px;display:block}
 .aiChips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}.aiChips button{border:var(--card-bd);background:var(--bg);color:var(--tx);border-radius:99px;padding:7px 11px;font:600 12px inherit;font-family:inherit;cursor:pointer}
 .aiIn{display:flex;gap:8px;padding:12px;border-top:var(--card-bd)}.aiIn .in{flex:1;height:46px}
 @media(max-width:560px){.aiFab{right:14px;bottom:14px;height:56px;width:56px;padding:0;justify-content:center}.aiFab .fav{width:50px;height:50px}.aiFab .lbl{display:none}.aiBox{right:8px;left:8px;bottom:76px;width:auto;height:calc(100vh - 100px)}}
+.mchip{gap:7px}.mchip select{background:transparent;border:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:0 2px}.mchip select option{color:#111}
+.nometer{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px;border-color:var(--ac)!important}.nometer h3{margin:0 0 4px}.nometer p{margin:0;color:var(--mu);font-size:14px}
+.code{font:800 18px ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--acs);color:var(--ac);padding:6px 10px;border-radius:10px;display:inline-block}
 .news{display:flex;flex-direction:column;gap:14px}
 .post{border:var(--card-bd);border-radius:16px;padding:16px;background:var(--c2,rgba(255,255,255,.03))}
 .post .cat{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:99px;margin-bottom:8px}
@@ -350,6 +353,7 @@ a.btn{text-decoration:none}
  <div class="st-row">
   <span class="pill"><span class="dot wait" id="dot"></span><span id="conn">connecting…</span></span>
   <span class="pill num" id="clock">--:--</span>
+  <span class="pill mchip" id="mChip" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span id="mChipT">—</span><select id="mSel" aria-label="Choose meter" hidden></select></span>
  </div>
 </div>
 
@@ -366,6 +370,7 @@ a.btn{text-decoration:none}
 </nav>
 
 <!-- ============ MONITORING ============ -->
+<div class="c nometer" id="noMeter" hidden><div><h3 id="nmT">Link your meter</h3><p id="nmP">Enter the code from the sticker on your meter in Profile, or ask the administrator to assign it.</p></div><button class="btn b1" id="nmBtn">Link meter</button></div>
 <section class="tab on" id="t-mon">
  <div class="g g4">
   <div class="c stat"><div class="top2"><div class="ico i-ac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div><span class="trend t-nt" id="stPt">—</span></div><p class="lb">Power now</p><div class="v num"><span id="stP">0</span><small>W</small></div><div class="f" id="stPf">24 h average —</div></div>
@@ -540,6 +545,10 @@ a.btn{text-decoration:none}
    <button class="btn b2" id="pOut" style="margin-left:8px">Sign out</button>
   </div>
   <div class="c">
+   <p class="lb">My meter</p>
+   <div id="myMeter"></div>
+   <div class="row" id="linkRow" style="margin-top:10px"><input class="in" id="lnCode" maxlength="9" placeholder="Code, e.g. 7K4Q-2M9X" style="flex:1 1 160px;text-transform:uppercase"><input class="in" id="lnMid" maxlength="20" placeholder="Meter ID, e.g. SM-3C61A4" style="flex:1 1 140px;text-transform:uppercase"><button class="btn b1" id="lnGo">Link meter</button></div>
+   <hr style="border:0;border-top:var(--card-bd);margin:18px 0">
    <p class="lb">My payments</p>
    <div class="v num money"><span id="myPaid">0</span><small>₸</small></div>
    <p class="hint" id="myCnt">0 payments</p>
@@ -552,6 +561,22 @@ a.btn{text-decoration:none}
 
 <!-- ============ ADMIN ============ -->
 <section class="tab" id="t-adm">
+ <div class="c" style="margin-bottom:18px">
+  <div class="ch"><div><h3>Meters</h3><p>every ESP32 in the system · open one to see its dashboard</p></div><span class="pill" id="mSum">—</span></div>
+  <div class="tw"><table class="t"><thead><tr><th>Meter</th><th>Customers</th><th>Status</th><th>Power</th><th>Reading</th><th>Due</th><th></th></tr></thead><tbody id="mList"></tbody></table></div>
+  <div id="mSetup" hidden style="margin-top:14px"><p class="hint">No meters yet. Turn on your ESP32: its factory ID (e.g. SM-3C61A4) appears on the LCD and in Serial Monitor. Register it here in one click.</p><button class="btn b1" id="mInit">Register my ESP32</button></div>
+  <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Add a meter</summary>
+   <div class="row" style="align-items:flex-end;margin-top:12px">
+    <div class="fld" style="flex:1 1 120px"><label class="l" for="nmId">Meter ID</label><input class="in" id="nmId" maxlength="20" placeholder="SM-3C61A4 (from the LCD)" style="text-transform:uppercase"></div>
+    <div class="fld" style="flex:2 1 200px"><label class="l" for="nmName">Name / apartment</label><input class="in" id="nmName" maxlength="40" placeholder="Apt. 7"></div>
+    <div class="fld" style="flex:2 1 220px"><label class="l" for="nmAddr">Address</label><input class="in" id="nmAddr" maxlength="120" placeholder="59 Tole Bi St, Almaty"></div>
+    <div class="fld" style="flex:2 1 220px"><label class="l" for="nmDev">ESP32 account UID (optional)</label><input class="in" id="nmDev" maxlength="40" placeholder="from Firebase → Authentication"></div>
+   </div>
+   <label class="row" style="gap:8px;margin:4px 0 12px;font-size:14px"><input type="checkbox" id="nmPub"> public demo meter (visible to visitors without an account)</label>
+   <button class="btn b1" id="nmAdd">Create meter</button>
+   <p class="hint" id="nmOut"></p>
+  </details>
+ </div>
  <div class="g g2">
   <div class="c">
    <div class="ch"><div><h3>Tariff and limits</h3><p>The ESP32 logs an event whenever a limit is crossed</p></div></div>
@@ -564,7 +589,7 @@ a.btn{text-decoration:none}
    <button class="btn b1" id="cSave">Save settings</button>
   </div>
   <div class="c"><div class="ch"><div><h3>Device</h3></div></div><table class="kv"><tbody id="dev"></tbody></table></div>
-  <div class="c"><div class="ch"><div><h3>Customers</h3></div></div><div class="tw"><table class="t"><thead><tr><th>Name</th><th>Apartment, address</th><th>Phone</th></tr></thead><tbody id="uList"></tbody></table></div></div>
+  <div class="c"><div class="ch"><div><h3>Customers</h3></div></div><div class="tw"><table class="t"><thead><tr><th>Name</th><th>Apartment, address</th><th>Phone</th><th>Meter</th></tr></thead><tbody id="uList"></tbody></table></div></div>
   <div class="c"><div class="ch"><div><h3>Action log</h3><p>administrator changes</p></div></div><div id="audit" style="max-height:300px;overflow:auto"><div class="empty">Empty</div></div></div>
   <div id="pendList" hidden></div>
   <div class="c"><div class="ch"><div><h3>Technical log</h3><p>ESP32 events: spikes, outages, restarts. Admin only</p></div></div><div class="tl" id="evList"><div class="empty">No events yet</div></div></div>
@@ -719,15 +744,18 @@ fb.onAuth(async (u) => {
     unsubs.push(fb.watch("admins/" + u.uid, (v) => { S.admin = v === true; adminUi(); }));
     unsubs.push(fb.watch("users/" + u.uid, async (p) => {
       if (!p) { try { await fb.set("users/" + u.uid, { name: (nm || "Customer").slice(0, 40), email: u.email || "", photo: (u.photoURL || "").slice(0, 500), created: TS() }); } catch (e) {} return; }
-      S.profile = p; renderProfile(); renderTop();
+      S.profile = p; pickMeter(); renderProfile(); renderMeterUi(); renderTop();
     }));
   }
-  adminUi(); renderProfile(); renderBill(); renderTop(); renderNews();
+  if (!u) { S.admin = false; S.meters = null; pickMeter(); }
+  adminUi(); renderProfile(); renderBill(); renderTop(); renderNews(); renderMeterUi();
 });
 function adminUi() {
+  if (!S.admin) pickMeter();
   $("tAdm").hidden = !S.admin; $("mAdm").hidden = !S.admin;
   if (S.admin && !S.adminWatch) {
     S.adminWatch = true;
+    unsubs.push(fb.watch("meterIndex", (v) => { S.meters = v || {}; watchFleet(); pickMeter(); renderMeterUi(); renderMeters(); }));
     unsubs.push(fb.watch("users", (v) => { S.users = v || {}; renderUsers(); renderPending(); }));
     unsubs.push(fb.watch("audit", (v) => { S.audit = v || {}; renderAudit(); }, { orderBy: "t", last: 40 }));
   }
@@ -737,14 +765,35 @@ function adminUi() {
 
 /* ---------- cloud data ---------- */
 fb.watch(".info/serverTimeOffset", (v) => (S.off = v || 0));
-fb.watch("live", (v) => { S.live = v; heroLive(); renderWhat(); if (v) { S.liveSeries.push({ t: v.ts || Date.now(), p: v.p, u: v.u }); if (S.liveSeries.length > 180) S.liveSeries.shift(); } renderLive(); renderBill(); renderTop(); });
-fb.watch("status", (v) => { S.status = v; renderConn(); renderDev(); });
-fb.watch("config", (v) => { S.cfg = v; renderLive(); renderBill(); renderAna(); fillCfg(); renderTop(); });
-fb.watch("billing/state", (v) => { S.state = v; renderLive(); renderBill(); renderTop(); });
-fb.watch("billing/invoices", (v) => { S.inv = v || {}; renderNotes(); renderBill(); renderHist(); renderProfile(); renderPending(); if (payId && $("pay").classList.contains("on") && $("payOk").style.display === "none" && S.inv[payId]?.st === "paid") payDone(S.inv[payId]); }, { orderBy: "tc", last: 100 });
-fb.watch("hist", (v) => { S.hist = Object.values(v || {}).sort((a, b) => a.t - b.t); renderAna(); }, { orderBy: "t", startAt: sNow() - 864e5 });
-fb.watch("daily", (v) => { S.daily = v || {}; renderAna(); renderTop(); }, { orderBy: "key", last: 62 });
-fb.watch("events", (v) => { S.events = v || {}; renderEvents(); renderNotes(); renderTop(); }, { orderBy: "t", last: 30 });
+fb.watch("config", (v) => { S.cfg = v; pickMeter(); renderLive(); renderBill(); renderAna(); fillCfg(); renderTop(); });
+/* ---------- per-meter data (meters/<id>/...) ---------- */
+S.mid = null; let mUnsubs = [];
+const MP = (p) => "meters/" + S.mid + "/" + p;
+const mWatch = (...a) => { const u = fb.watch(...a); mUnsubs.push(u); return u; };
+let mKey = "";
+function bindMeter(mid) {
+  const key = (mid || "") + "|" + (S.user?.uid || "") + "|" + (S.admin ? 1 : 0);
+  if (key === mKey) return; mKey = key;
+  mUnsubs.forEach((f) => f && f()); mUnsubs = [];
+  S.mid = mid || null; S.live = null; S.status = null; S.state = null; S.inv = {}; S.hist = []; S.daily = {}; S.events = {}; S.apps = {}; S.liveSeries = [];
+  renderMeterUi();
+  if (!S.mid) { renderLive(); renderBill(); renderHist(); renderAna(); renderEvents(); renderNotes(); renderTop(); renderWhat(); heroLive(); return; }
+  mWatch(MP("live"), (v) => { S.live = v; heroLive(); renderWhat(); if (v) { S.liveSeries.push({ t: v.ts || Date.now(), p: v.p, u: v.u }); if (S.liveSeries.length > 180) S.liveSeries.shift(); } renderLive(); renderBill(); renderTop(); });
+  mWatch(MP("status"), (v) => { S.status = v; renderConn(); renderDev(); });
+  mWatch(MP("billing/state"), (v) => { S.state = v; renderLive(); renderBill(); renderTop(); });
+  mWatch(MP("billing/invoices"), (v) => { S.inv = v || {}; renderNotes(); renderBill(); renderHist(); renderProfile(); renderPending(); if (payId && $("pay").classList.contains("on") && $("payOk").style.display === "none" && S.inv[payId]?.st === "paid") payDone(S.inv[payId]); }, { orderBy: "tc", last: 100 });
+  mWatch(MP("hist"), (v) => { S.hist = Object.values(v || {}).sort((a, b) => a.t - b.t); renderAna(); }, { orderBy: "t", startAt: sNow() - 864e5 });
+  mWatch(MP("daily"), (v) => { S.daily = v || {}; renderAna(); renderTop(); }, { orderBy: "key", last: 62 });
+  mWatch(MP("events"), (v) => { S.events = v || {}; renderEvents(); renderNotes(); renderTop(); }, { orderBy: "t", last: 30 });
+  mWatch(MP("appliances"), (v) => { S.apps = v || {}; renderWhat(); });
+}
+function pickMeter() {
+  let m = null;
+  if (S.admin) { try { m = localStorage.getItem("sm-mid"); } catch (_) {} if (!m || (S.meters && !S.meters[m])) m = S.profile?.meter || Object.keys(S.meters || {})[0] || S.cfg?.demo || null; }
+  else if (S.user && S.profile?.meter) m = S.profile.meter;
+  else m = S.cfg?.demo || null;
+  bindMeter(m);
+}
 setInterval(() => { $("clock").textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); renderConn(); }, 1000);
 
 function heroLive() {
@@ -843,7 +892,6 @@ $("spSave").onclick = async () => {
 };
 /* ---------- appliances: recognition by power ---------- */
 S.apps = {};
-fb.watch("appliances", (v) => { S.apps = v || {}; renderWhat(); });
 const GUESS = [[0, 1, "💤", "Nothing is on", "standby"], [1, 15, "🔋", "Phone or power bank charging", "small load"], [15, 90, "💻", "Laptop, TV or lights", "medium load"], [90, 400, "🖥️", "Computer or fridge", "noticeable load"], [400, 1200, "🔥", "Iron, hair dryer or microwave", "large load"], [1200, 1e9, "☕", "Kettle or heater", "very large load"]];
 function whatNow(p) {
   const list = Object.entries(S.apps).map(([id, a]) => ({ id, ...a }));
@@ -864,9 +912,9 @@ $("apSave").onclick = async () => {
   const name = $("apName").value.trim(), p = Math.round((+(S.live?.p || 0)) * 10) / 10;
   if (!name) return toast("Enter the appliance name");
   if (p < 0.5) return toast("No load right now: switch the appliance on and wait 10 seconds");
-  try { await fb.push("appliances", { name, p, by: S.user.uid, t: TS() }); $("apName").value = ""; toast(`Saved: ${name} ≈ ${nf(p, 1)} W`); } catch (e) { toast("Not saved: " + errText(e)); }
+  try { await fb.push(MP("appliances"), { name, p, by: S.user.uid, t: TS() }); $("apName").value = ""; toast(`Saved: ${name} ≈ ${nf(p, 1)} W`); } catch (e) { toast("Not saved: " + errText(e)); }
 };
-$("apList").addEventListener("click", async (e) => { const id = e.target.dataset?.ap; if (!id) return; try { await fb.set("appliances/" + id, null); } catch (er) { toast("Couldn't delete"); } });
+$("apList").addEventListener("click", async (e) => { const id = e.target.dataset?.ap; if (!id) return; try { await fb.set(MP("appliances/" + id), null); } catch (er) { toast("Couldn't delete"); } });
 setInterval(renderWhat, 5000);
 
 /* ---------- AI assistant ---------- */
@@ -910,6 +958,94 @@ $("aiX").onclick = () => $("aiBox").classList.remove("on");
 $("aiSend").onclick = () => aiAsk($("aiQ").value);
 $("aiQ").addEventListener("keydown", (e) => { if (e.key === "Enter") aiAsk($("aiQ").value); });
 $("aiChips").addEventListener("click", (e) => { if (e.target.tagName === "BUTTON") aiAsk(e.target.textContent); });
+/* ---------- meters: chip, linking, admin fleet ---------- */
+S.meters = null; S.fleet = {}; let fleetUnsubs = [];
+const meterName = (m) => (S.meters?.[m]?.name) || (S.myMeterInfo?.name) || m;
+function renderMeterUi() {
+  const has = !!S.mid, chip = $("mChip"), sel = $("mSel");
+  chip.hidden = !has && !S.admin;
+  if (S.admin && S.meters && Object.keys(S.meters).length) {
+    sel.hidden = false; $("mChipT").hidden = true;
+    const opts = Object.entries(S.meters).sort().map(([id, m]) => `<option value="${esc(id)}"${id === S.mid ? " selected" : ""}>${esc(id)} · ${esc(m.name || "")}</option>`).join("");
+    if (sel.dataset.o !== opts) { sel.innerHTML = opts; sel.dataset.o = opts; }
+    sel.value = S.mid || "";
+  } else { sel.hidden = true; $("mChipT").hidden = false; $("mChipT").textContent = has ? (S.mid + (S.user && S.profile?.meter === S.mid ? " · my meter" : " · demo")) : "no meter"; }
+  // banner
+  const nm = $("noMeter");
+  if (!S.user) { nm.hidden = false; $("nmT").textContent = has ? "You're viewing the demo meter " + S.mid : "Sign in to see your meter"; $("nmP").textContent = "Sign in and link the meter from the sticker on its lid to see your own readings and bills."; $("nmBtn").textContent = "Sign in"; }
+  else if (!S.admin && !S.profile?.meter) { nm.hidden = false; $("nmT").textContent = "Link your meter"; $("nmP").textContent = "Enter the code from the sticker on your meter, or ask the administrator to assign it to you."; $("nmBtn").textContent = "Link meter"; }
+  else nm.hidden = true;
+  // profile card
+  if (S.user) {
+    const m = S.profile?.meter;
+    $("myMeter").innerHTML = m ? `<div class="row" style="justify-content:space-between"><div><span class="code">${esc(m)}</span><br><small style="color:var(--mu)">linked to your account</small></div><button class="btn b2 sm" id="lnOff">Unlink</button></div>` : '<p class="hint" style="margin:0">No meter linked yet. Enter the code and ID from the sticker on the meter lid.</p>';
+    $("linkRow").hidden = !!m;
+    const off = $("lnOff"); if (off) off.onclick = async () => { if (!confirm("Unlink this meter from your account?")) return; try { await fb.update({ ["users/" + S.user.uid + "/meter"]: null, ["users/" + S.user.uid + "/code"]: null }); toast("Meter unlinked"); } catch (e) { toast(errText(e)); } };
+  }
+}
+$("mSel").onchange = (e) => { try { localStorage.setItem("sm-mid", e.target.value); } catch (_) {} bindMeter(e.target.value); };
+$("nmBtn").onclick = () => { if (!S.user) return openAuth(); go("prof"); setTimeout(() => $("lnCode").focus(), 300); };
+$("lnGo").onclick = async () => {
+  const code = $("lnCode").value.trim().toUpperCase(), mid = $("lnMid").value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return toast("The code looks like 7K4Q-2M9X");
+  if (!/^[A-Z0-9-]{3,20}$/.test(mid)) return toast("Enter the meter ID from the sticker, e.g. SM-3C61A4");
+  try { await fb.update({ ["users/" + S.user.uid + "/code"]: code, ["users/" + S.user.uid + "/meter"]: mid }); $("lnCode").value = $("lnMid").value = ""; toast("Meter " + mid + " linked"); }
+  catch (e) { toast("Wrong code or meter ID"); }
+};
+// admin: live summary of every meter
+function watchFleet() {
+  fleetUnsubs.forEach((f) => f && f()); fleetUnsubs = []; S.fleet = {};
+  Object.keys(S.meters || {}).forEach((id) => {
+    S.fleet[id] = {};
+    fleetUnsubs.push(fb.watch("meters/" + id + "/live", (v) => { S.fleet[id].live = v; renderMeters(); }));
+    fleetUnsubs.push(fb.watch("meters/" + id + "/status", (v) => { S.fleet[id].status = v; renderMeters(); }));
+    fleetUnsubs.push(fb.watch("meters/" + id + "/billing/state", (v) => { S.fleet[id].state = v; renderMeters(); }));
+  });
+}
+function renderMeters() {
+  if (!S.admin) return;
+  const ids = Object.keys(S.meters || {}).sort(), t = tariff();
+  $("mSetup").hidden = ids.length > 0;
+  let on = 0, pw = 0, due = 0;
+  $("mList").innerHTML = ids.length ? ids.map((id) => {
+    const m = S.meters[id], f = S.fleet[id] || {}, L = f.live || {}, st = f.status || {};
+    const online = (L.ts && sNow() - L.ts < 30000) || (st.lastSeen && sNow() - st.lastSeen < 90000);
+    const d = Math.max(0, ((L.wh || 0) - (f.state?.paidWh || 0)) / 1000) * t;
+    if (online) on++; pw += +(L.p || 0); due += d;
+    const owners = Object.values(S.users || {}).filter((u) => u.meter === id).map((u) => esc(u.name)).join(", ") || '<span style="color:var(--mu)">—</span>';
+    return `<tr${id === S.mid ? ' style="background:var(--acs)"' : ""}><td><b>${esc(id)}</b>${m.public ? ' <span class="tag">demo</span>' : ""}<br><small style="color:var(--mu)">${esc(m.name || "")}${m.addr ? " · " + esc(m.addr) : ""}</small></td><td>${owners}</td><td>${online ? '<span class="st p">online</span>' : '<span class="st x">offline</span>'}</td><td class="num">${nf(L.p, 1)} W</td><td class="num">${nf((L.wh || 0) / 1000, 3)} kWh</td><td class="num">${nf(d, 2)} ₸</td><td><button class="btn b2 sm" data-open="${esc(id)}">Open</button></td></tr>`;
+  }).join("") : '<tr><td colspan="7" class="empty">No meters yet</td></tr>';
+  $("mSum").textContent = `${ids.length} meters · ${on} online · ${nf(pw, 0)} W · ${nf(due, 0)} ₸ due`;
+}
+$("mList").addEventListener("click", (e) => { const id = e.target.dataset?.open; if (!id) return; try { localStorage.setItem("sm-mid", id); } catch (_) {} bindMeter(id); renderMeters(); go("mon"); });
+setInterval(renderMeters, 10000);
+const genCode = () => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (x) => A[x % A.length]).join(""); return r() + "-" + r(); };
+async function createMeter(id, name, addr, dev, pub) {
+  const code = genCode(), u = { ["meterIndex/" + id]: { name, addr, public: pub, created: TS() }, ["meterCodes/" + code]: id };
+  if (dev) u["devices/" + dev] = id;
+  if (pub) u["config/demo"] = id;
+  await fb.update(u); audit("Meter created: " + id); return code;
+}
+$("nmAdd").onclick = async () => {
+  const id = $("nmId").value.trim().toUpperCase(), name = $("nmName").value.trim(), addr = $("nmAddr").value.trim(), dev = $("nmDev").value.trim(), pub = $("nmPub").checked;
+  if (!/^[A-Z0-9-]{3,20}$/.test(id)) return toast("Meter ID: letters, digits and dashes, e.g. SM-3C61A4");
+  if (S.meters?.[id]) return toast("This ID already exists");
+  if (!name) return toast("Enter a name, e.g. Apt. 7");
+  try { const code = await createMeter(id, name, addr, dev, pub); $("nmOut").innerHTML = `Created <b>${esc(id)}</b>. Customer link code: <span class="code">${code}</span> — print it on the meter sticker.${dev ? "" : " Flash an ESP32 with METER_ID = \"" + esc(id) + "\" and enter its account UID later."}`; $("nmId").value = $("nmName").value = $("nmAddr").value = $("nmDev").value = ""; }
+  catch (e) { toast("Not created: " + errText(e)); }
+};
+$("mInit").onclick = async () => {
+  try {
+    const id = (prompt("Meter ID shown on the ESP32 screen at startup (e.g. SM-3C61A4):", "SM-") || "").trim().toUpperCase();
+    if (!/^[A-Z0-9-]{3,20}$/.test(id) || id === "SM-") return toast("Enter the ID from the LCD, e.g. SM-3C61A4");
+    const code = await createMeter(id, S.profile?.apt || "My meter", S.profile?.addr || "", "K3Jp0F6zKsRRNa87c7lHKiLJK1Y2", true);
+    await fb.update({ ["users/" + S.user.uid + "/meter"]: id });
+    $("nmOut").closest("details").open = true; $("nmOut").innerHTML = `${esc(id)} registered and linked to you. Customer code: <span class="code">${code}</span>`; toast(id + " is ready");
+  } catch (e) { toast("Failed: " + errText(e)); }
+};
+// admin: assign a meter to a customer
+$("uList").addEventListener("change", async (e) => { const uid = e.target.dataset?.uid; if (!uid) return; const v = e.target.value || null;
+  try { await fb.update({ ["users/" + uid + "/meter"]: v }); audit("Meter " + (v || "removed") + " → " + (S.users?.[uid]?.name || uid).slice(0, 30)); toast("Saved"); } catch (er) { toast(errText(er)); } });
 const tariff = () => +(S.cfg?.tariff || 0);
 function renderConn() {
   const ls = S.status?.lastSeen, liveTs = S.live?.ts, last = Math.max(ls || 0, liveTs || 0);
@@ -1065,21 +1201,21 @@ $("bIssue").onclick = async () => {
   const a = S.state?.paidWh ?? 0, b = S.live?.wh, tr = S.cfg?.tariff, from = S.state?.from ?? 0;
   if (!(b > a)) return toast("No usage for this period yet");
   const sum = Math.round(((b - a) / 1000) * tr * 100) / 100;
-  const id = fb.newKey("billing/invoices");
-  try { await fb.set("billing/invoices/" + id, { a, b, tr, sum, tc: TS(), tf: from, st: "unpaid", by: S.user.uid }); toast("Bill No. " + invNo(id) + " issued"); }
+  const id = fb.newKey(MP("billing/invoices"));
+  try { await fb.set(MP("billing/invoices/" + id), { a, b, tr, sum, tc: TS(), tf: from, st: "unpaid", by: S.user.uid }); toast("Bill No. " + invNo(id) + " issued"); }
   catch (e) { toast("Couldn't issue the bill: " + errText(e)); }
 };
 document.addEventListener("click", async (e) => {
   const p = e.target.closest("[data-pay]"), pr = e.target.closest("[data-print]"), cn = e.target.closest("[data-cancel]");
   const cf = e.target.closest("[data-confirm]"), rj = e.target.closest("[data-reject]");
   if (cf) { const id = cf.dataset.confirm, v = S.inv[id];
-    try { await fb.update({ ["billing/invoices/" + id + "/st"]: "paid", ["billing/invoices/" + id + "/tp"]: TS(), ["billing/invoices/" + id + "/paidBy"]: v.claimedBy, "billing/state": { paidWh: v.b, from: v.tc } });
+    try { await fb.update({ [MP("billing/invoices/" + id + "/st")]: "paid", [MP("billing/invoices/" + id + "/tp")]: TS(), [MP("billing/invoices/" + id + "/paidBy")]: v.claimedBy, [MP("billing/state")]: { paidWh: v.b, from: v.tc } });
       audit("Kaspi QR payment confirmed, bill No. " + invNo(id) + ", " + nf(v.sum, 2) + " ₸"); toast("Payment confirmed"); } catch (er) { toast(errText(er)); } }
-  if (rj && confirm("Reject the payment? The bill will become unpaid again.")) { try { await fb.update({ ["billing/invoices/" + rj.dataset.reject + "/st"]: "unpaid" }); audit("Kaspi QR payment rejected, bill No. " + invNo(rj.dataset.reject)); toast("Payment rejected"); } catch (er) { toast(errText(er)); } }
+  if (rj && confirm("Reject the payment? The bill will become unpaid again.")) { try { await fb.update({ [MP("billing/invoices/" + rj.dataset.reject + "/st")]: "unpaid" }); audit("Kaspi QR payment rejected, bill No. " + invNo(rj.dataset.reject)); toast("Payment rejected"); } catch (er) { toast(errText(er)); } }
   if (p) openPay(p.dataset.pay);
   if (pr) printInv(pr.dataset.print);
   if (cn && confirm("Cancel this bill?")) {
-    try { await fb.update({ ["billing/invoices/" + cn.dataset.cancel + "/st"]: "cancelled" }); audit("Bill cancelled No. " + invNo(cn.dataset.cancel)); toast("Bill cancelled"); } catch (er) { toast(errText(er)); }
+    try { await fb.update({ [MP("billing/invoices/" + cn.dataset.cancel + "/st")]: "cancelled" }); audit("Bill cancelled No. " + invNo(cn.dataset.cancel)); toast("Bill cancelled"); } catch (er) { toast(errText(er)); }
   }
 });
 let payId = null;
@@ -1087,7 +1223,7 @@ function openPay(id) {
   if (!S.user) return openAuth();
   const v = S.inv[id]; if (!v) return; payId = id;
   $("payN").textContent = "№ " + invNo(id); $("payS").textContent = nf(v.sum, 2) + " ₸"; $("payErr").textContent = "";
-  const url = new URL("pay.html?i=" + encodeURIComponent(id), location.href).href;
+  const url = new URL("pay.html?m=" + encodeURIComponent(S.mid) + "&i=" + encodeURIComponent(id), location.href).href;
   window.makeQR(url, $("payQR"), 230);
   $("payForm").style.display = ""; $("payOk").style.display = "none"; $("pay").classList.add("on");
 }
@@ -1101,8 +1237,8 @@ $("payGo").onclick = async () => {
   const v = S.inv[payId]; $("payGo").disabled = true; $("payGo").textContent = "Processing payment…";
   try {
     await new Promise((r) => setTimeout(r, 1200));
-    await fb.update({ ["billing/invoices/" + payId + "/st"]: "paid", ["billing/invoices/" + payId + "/tp"]: TS(), ["billing/invoices/" + payId + "/method"]: "sandbox",
-      ["billing/invoices/" + payId + "/paidBy"]: S.user.uid, "billing/state": { paidWh: v.b, from: v.tc } });
+    await fb.update({ [MP("billing/invoices/" + payId + "/st")]: "paid", [MP("billing/invoices/" + payId + "/tp")]: TS(), [MP("billing/invoices/" + payId + "/method")]: "sandbox",
+      [MP("billing/invoices/" + payId + "/paidBy")]: S.user.uid, [MP("billing/state")]: { paidWh: v.b, from: v.tc } });
   } catch (e) { $("payErr").textContent = errText(e); }
   $("payGo").disabled = false; $("payGo").textContent = "Pay from this device";
 };
@@ -1141,7 +1277,7 @@ function renderProfile() {
 $("pSave").onclick = async () => {
   const name = $("fName").value.trim(); if (!name) return toast("Enter your name");
   const p = S.profile || {};
-  try { await fb.set("users/" + S.user.uid, { name, phone: $("fPhone").value.trim(), apt: $("fApt").value.trim(), addr: $("fAddr").value.trim(), email: S.user.email || "", photo: (S.user.photoURL || "").slice(0, 500), created: p.created || TS() }); toast("Profile saved"); }
+  try { await fb.update({ ["users/" + S.user.uid + "/name"]: name, ["users/" + S.user.uid + "/phone"]: $("fPhone").value.trim(), ["users/" + S.user.uid + "/apt"]: $("fApt").value.trim(), ["users/" + S.user.uid + "/addr"]: $("fAddr").value.trim(), ["users/" + S.user.uid + "/email"]: S.user.email || "", ["users/" + S.user.uid + "/photo"]: (S.user.photoURL || "").slice(0, 500), ["users/" + S.user.uid + "/created"]: p.created || TS() }); toast("Profile saved"); }
   catch (e) { toast(errText(e)); }
 };
 
@@ -1150,6 +1286,7 @@ function fillCfg() { const c = S.cfg || {}; if (document.activeElement?.closest(
 function audit(action) { if (S.user) fb.push("audit", { t: TS(), uid: S.user.uid, action: action.slice(0, 80) }).catch(() => {}); }
 $("cSave").onclick = async () => {
   const c = { tariff: +$("cTar").value, limitW: +$("cLim").value, uMin: +$("cUmin").value, uMax: +$("cUmax").value, currency: "KZT" }, old = S.cfg || {};
+  if (old.demo) c.demo = old.demo;
   try { await fb.set("config", c); toast("Settings saved");
     const ch = []; if (c.tariff !== old.tariff) ch.push(`tariff ${old.tariff}→${c.tariff}`); if (c.limitW !== old.limitW) ch.push(`limit ${old.limitW}→${c.limitW} W`);
     if (c.uMin !== old.uMin || c.uMax !== old.uMax) ch.push(`U ${c.uMin}–${c.uMax} V`); if (ch.length) audit("Settings: " + ch.join(", "));
@@ -1158,7 +1295,7 @@ $("cSave").onclick = async () => {
 };
 $("rst").onclick = async () => {
   if (!confirm("Reset the meter reading? Payment history will be kept.")) return;
-  try { await fb.update({ "cmd/reset": true, "billing/state": { paidWh: 0, from: TS() } }); audit("Reset meter"); toast("Command sent to the ESP32"); }
+  try { await fb.update({ [MP("cmd/reset")]: true, [MP("billing/state")]: { paidWh: 0, from: TS() } }); audit("Reset meter"); toast("Command sent to the ESP32"); }
   catch (e) { toast(errText(e)); }
 };
 function renderPending() {
@@ -1171,8 +1308,8 @@ function renderDev() {
   $("dev").innerHTML = [["Status", on ? '<span class="st p">online</span>' : '<span class="st x">offline</span>'], ["Firmware", esc(s.fw || "—")], ["Wi-Fi signal", s.rssi ? s.rssi + " dBm" : "—"], ["Local IP", esc(s.ip || "—")], ["Last seen", dt(s.lastSeen, true)]].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
 }
 function renderUsers() {
-  const a = Object.values(S.users || {}).sort((x, y) => (y.created || 0) - (x.created || 0));
-  $("uList").innerHTML = a.length ? a.map((u) => `<tr><td>${esc(u.name)}<br><small style="color:var(--mu)">${esc(u.email)}</small></td><td>${esc(u.apt || "—")}${u.addr ? `<br><small style="color:var(--mu)">${esc(u.addr)}</small>` : ""}</td><td>${esc(u.phone || "—")}</td></tr>`).join("") : '<tr><td colspan="3" class="empty">No customers</td></tr>';
+  const a = Object.entries(S.users || {}).map(([k, v]) => ({ _id: k, ...v })).sort((x, y) => (y.created || 0) - (x.created || 0));
+  $("uList").innerHTML = a.length ? a.map((u) => `<tr><td>${esc(u.name)}<br><small style="color:var(--mu)">${esc(u.email)}</small></td><td>${esc(u.apt || "—")}${u.addr ? `<br><small style="color:var(--mu)">${esc(u.addr)}</small>` : ""}</td><td>${esc(u.phone || "—")}</td><td><select class="in s" style="height:36px" data-uid="${esc(u._id)}"><option value="">—</option>${Object.keys(S.meters || {}).sort().map((m) => `<option${u.meter === m ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></td></tr>`).join("") : '<tr><td colspan="3" class="empty">No customers</td></tr>';
 }
 function renderAudit() {
   const a = Object.values(S.audit || {}).sort((x, y) => y.t - x.t);
