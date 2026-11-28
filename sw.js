@@ -1,6 +1,6 @@
 // SmartMeter: offline cache of the site shell (data always comes from Firebase)
-const CACHE = "smartmeter-v10";
-const SHELL = ["./", "index.html", "pay.html", "qr.js", "firebase.js", "config.js", "ai.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "smartmeter-v12";
+const SHELL = ["./", "index.html", "pay.html", "qr.js", "firebase.js", "config.js", "ai.js", "liana.jpg", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener("fetch", (e) => {
