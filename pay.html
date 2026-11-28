@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F7">
+<link rel="icon" href="icon-192.png">
+<title>MeterPay · bill payment</title>
+<style>
+:root{--bg:#F5F5F7;--c1:#fff;--c2:#F2F2F5;--bd:#E5E5EA;--tx:#1D1D1F;--mu:#6E6E73;--blu:#4F46E5;--red:#FF3B30;--grn:#34C759}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:440px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 40px;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#6366F1,#8B5CF6);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(99,102,241,.35)}
+.top b{font-size:17px}.top small{display:block;color:var(--mu);font-size:12px}
+.badge{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.03em;padding:5px 10px;border-radius:99px;background:#FFF6E5;color:#C93400}
+.c{background:var(--c1);border-radius:22px;padding:22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)}
+.mu{color:var(--mu);font-size:14px}
+.sum{font-size:48px;font-weight:700;letter-spacing:-.03em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+td{padding:10px 0;border-bottom:1px solid #F0F0F2}td:first-child{color:var(--mu)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.card{margin-top:16px;border-radius:18px;padding:18px;background:linear-gradient(125deg,#4F46E5,#7C3AED 50%,#3B82F6 85%,#22D3EE);color:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 14px 30px rgba(79,70,229,.3)}
+.card span{font:600 17px "SF Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em}
+.card small{color:rgba(255,255,255,.75);font-size:12px;display:block;margin-bottom:4px}
+.btn{width:100%;border:0;border-radius:14px;min-height:54px;font:600 17px inherit;font-family:inherit;cursor:pointer;margin-top:18px;background:linear-gradient(135deg,#6366F1,#8B5CF6);color:#fff;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6}
+.btn:focus-visible{outline:2px solid var(--blu);outline-offset:3px}
+.steps{list-style:none;padding:0;margin:18px 0 0}
+.steps li{display:flex;align-items:center;gap:10px;padding:9px 0;color:var(--mu);font-size:15px;transition:color .3s}
+.steps li i{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#fff}
+.steps li.on{color:var(--tx)}.steps li.on i{border-color:var(--blu);border-top-color:transparent;animation:sp .8s linear infinite}
+.steps li.ok{color:var(--tx)}.steps li.ok i{border-color:var(--grn);background:var(--grn);animation:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.done{text-align:center;padding:10px 0}
+.okc{width:88px;height:88px;border-radius:50%;background:rgba(52,199,89,.12);display:flex;align-items:center;justify-content:center;margin:6px auto 14px;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.err{color:var(--red);font-size:14px;margin-top:12px;min-height:18px}
+.foot{margin-top:auto;padding-top:24px;color:var(--mu);font-size:12px;text-align:center;line-height:1.6}
+.foot a{color:var(--blu);text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div class="w">
+ <div class="top">
+  <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+  <div><b>MeterPay</b><small>SmartMeter bill payment</small></div>
+  <span class="badge">TEST MODE</span>
+ </div>
+
+ <div class="c" id="box">
+  <p class="mu" id="load">Loading bill…</p>
+ </div>
+
+ <p class="foot">Test payment gateway of the SmartMeter student project.<br>No real money is charged and no card details are requested.<br><a href="./">Open the meter website</a></p>
+</div>
+
+<script type="module">
+import { fb, TS } from "./firebase.js";
+const $ = (id) => document.getElementById(id);
+const nf = (n, d) => Number(n || 0).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const dt = (ms) => (ms ? new Date(ms).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—");
+const id = new URLSearchParams(location.search).get("i") || "";
+const no = id.slice(-6).toUpperCase();
+const box = $("box");
+let inv = null, busy = false, user = null;
+
+function show(html) { box.innerHTML = html; }
+function okScreen(v) {
+  show(`<div class="done"><div class="okc"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2 style="margin:0 0 6px">Paid</h2><p class="mu">Bill No. ${no} for <b>${nf(v.sum, 2)} ₸</b><br>The bill status has been updated on the meter website.</p></div>`);
+}
+function render() {
+  if (!id || !/^[-\w]{10,40}$/.test(id)) return show('<p class="mu">Invalid bill link. Please scan the QR code again.</p>');
+  if (!inv) return show('<p class="mu">Bill not found.</p>');
+  if (inv.st === "paid") return okScreen(inv);
+  if (inv.st === "cancelled") return show(`<p class="mu">Bill No. ${no} was cancelled by the administrator.</p>`);
+  if (busy) return;
+  show(`<p class="mu">Bill No. ${no} · electricity</p><div class="sum">${nf(inv.sum, 2)} ₸</div>
+  <table><tr><td>Period</td><td>${dt(inv.tf)} — ${dt(inv.tc)}</td></tr><tr><td>Usage</td><td>${nf((inv.b - inv.a) / 1000, 3)} kWh</td></tr><tr><td>Tariff</td><td>${nf(inv.tr, 2)} ₸/kWh</td></tr></table>
+  <div class="card"><div><small>Test card</small><span>•••• 4242</span></div><svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><rect width="40" height="28" rx="5" fill="#fff" opacity=".25"/><rect x="6" y="9" width="11" height="9" rx="2" fill="#FFD60A"/></svg></div>
+  <button class="btn" id="go">Pay ${nf(inv.sum, 2)} ₸</button><p class="err" id="err"></p>`);
+  $("go").onclick = pay;
+}
+async function pay() {
+  busy = true;
+  show(`<p class="mu">Bill No. ${no}</p><div class="sum">${nf(inv.sum, 2)} ₸</div>
+  <ul class="steps"><li id="s1"><i></i>Connecting to the bank</li><li id="s2"><i></i>Checking the test card</li><li id="s3"><i></i>Charging</li><li id="s4"><i></i>Confirming the bill</li></ul><p class="err" id="err"></p>`);
+  const step = (k) => new Promise((r) => { $("s" + k).className = "on"; setTimeout(() => { $("s" + k).className = "ok"; $("s" + k).firstChild.textContent = "✓"; r(); }, 650); });
+  try {
+    if (!user) await fb.anon();
+    await step(1); await step(2); await step(3);
+    $("s4").className = "on";
+    await fb.update({ ["billing/invoices/" + id + "/st"]: "paid", ["billing/invoices/" + id + "/tp"]: TS(), ["billing/invoices/" + id + "/method"]: "sandbox",
+      ["billing/invoices/" + id + "/paidBy"]: (user || (await new Promise((r) => { const t = setInterval(() => { if (user) { clearInterval(t); r(user); } }, 50); }))).uid,
+      "billing/state": { paidWh: inv.b, from: inv.tc } });
+    $("s4").className = "ok"; $("s4").firstChild.textContent = "✓";
+    setTimeout(() => { busy = false; okScreen(inv); }, 500);
+  } catch (e) {
+    busy = false;
+    const msg = String(e?.message || "").includes("PERMISSION_DENIED") ? "This bill is already paid or has changed. Refresh the page." : (e?.code === "auth/admin-restricted-operation" ? "Anonymous sign-in is disabled in Firebase." : "Payment error: " + (e?.message || e));
+    setTimeout(() => { render(); if ($("err")) $("err").textContent = msg; }, 300);
+  }
+}
+fb.onAuth((u) => (user = u));
+if (id && /^[-\w]{10,40}$/.test(id)) fb.watch("billing/invoices/" + id, (v) => { inv = v; if (!busy) render(); });
+else render();
+</script>
+</body></html>
