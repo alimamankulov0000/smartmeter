@@ -11,8 +11,9 @@ export const firebaseConfig = {
 };
 
 // AI assistant (Firebase AI Logic → Gemini Developer API)
-// recaptchaKey — reCAPTCHA v3 "Site key" for App Check (google.com/recaptcha/admin)
+// recaptchaKey — Fraud Defense (reCAPTCHA Enterprise) key ID for App Check
 export const aiConfig = {
-  recaptchaKey: "",
+  recaptchaKey: "6LeA3zYuAAAAANYOngsG56wGVl0KgTjPAfYpYUw9",   // Fraud Defense (reCAPTCHA Enterprise) key ID
+  enterprise: true,
   models: ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
 };
