@@ -158,12 +158,15 @@ canvas{width:100%;height:240px;display:block}
 .apList{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.apList span{display:inline-flex;gap:8px;align-items:center;border:var(--card-bd);border-radius:12px;padding:6px 10px;font-size:13px}.apList span.on{border-color:var(--ac);background:var(--acs)}
 .apList button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:14px;padding:0}
 /* AI assistant */
-.aiFab{position:fixed;right:20px;bottom:20px;z-index:40;height:58px;padding:0 22px 0 18px;border-radius:29px;border:0;cursor:pointer;display:flex;align-items:center;gap:10px;font:700 15px inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,#6366F1,#8B5CF6 60%,#22D3EE);box-shadow:0 14px 36px rgba(99,102,241,.5)}
+.aiFab{position:fixed;right:20px;bottom:20px;z-index:40;height:58px;padding:0 22px 0 8px;border-radius:29px;border:0;cursor:pointer;display:flex;align-items:center;gap:10px;font:700 15px inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,#6366F1,#8B5CF6 60%,#22D3EE);box-shadow:0 14px 36px rgba(99,102,241,.5)}
 .aiFab .sp{font-size:20px}
 .aiBox{position:fixed;right:20px;bottom:90px;z-index:41;width:min(420px,calc(100vw - 24px));height:min(620px,calc(100vh - 120px));display:none;flex-direction:column;background:var(--c1);border:var(--card-bd);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
 .aiBox.on{display:flex}
 .aiHead{display:flex;align-items:center;gap:12px;padding:16px 18px;background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(139,92,246,.12));border-bottom:var(--card-bd)}
-.aiHead .av{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6366F1,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:18px}
+.aiHead .av{width:44px;height:44px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#6366F1,#8B5CF6);flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.25)}.aiHead .av img,.aiFab .fav img{width:100%;height:100%;object-fit:cover;display:block}
+.aiHead .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22C55E;margin-right:5px;vertical-align:1px}
+.aiFab .fav{position:relative;width:42px;height:42px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.2);box-shadow:0 0 0 2px rgba(255,255,255,.6);flex:none}
+.aiFab .fav i{position:absolute;right:1px;bottom:1px;width:10px;height:10px;border-radius:50%;background:#22C55E;border:2px solid #7C3AED}
 .aiHead b{display:block}.aiHead small{color:var(--mu);font-size:12px}.aiHead button{margin-left:auto}
 .aiMsgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 .aiM{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
@@ -172,7 +175,7 @@ canvas{width:100%;height:240px;display:block}
 .aiM.err{color:var(--red)}
 .aiChips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}.aiChips button{border:var(--card-bd);background:var(--bg);color:var(--tx);border-radius:99px;padding:7px 11px;font:600 12px inherit;font-family:inherit;cursor:pointer}
 .aiIn{display:flex;gap:8px;padding:12px;border-top:var(--card-bd)}.aiIn .in{flex:1;height:46px}
-@media(max-width:560px){.aiFab{right:14px;bottom:14px;height:52px;padding:0 16px}.aiFab .lbl{display:none}.aiBox{right:8px;left:8px;bottom:76px;width:auto;height:calc(100vh - 100px)}}
+@media(max-width:560px){.aiFab{right:14px;bottom:14px;height:56px;width:56px;padding:0;justify-content:center}.aiFab .fav{width:50px;height:50px}.aiFab .lbl{display:none}.aiBox{right:8px;left:8px;bottom:76px;width:auto;height:calc(100vh - 100px)}}
 .news{display:flex;flex-direction:column;gap:14px}
 .post{border:var(--card-bd);border-radius:16px;padding:16px;background:var(--c2,rgba(255,255,255,.03))}
 .post .cat{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:99px;margin-bottom:8px}
@@ -591,10 +594,10 @@ a.btn{text-decoration:none}
 <footer>SmartMeter · ESP32 + Firebase · v2.2<br><span id="supFoot"></span></footer>
 </div>
 
-<button class="aiFab" id="aiFab" aria-label="AI assistant"><span class="sp">✦</span><span class="lbl">AI assistant</span></button>
-<div class="aiBox" id="aiBox" role="dialog" aria-label="SmartMeter AI assistant">
- <div class="aiHead"><div class="av">✦</div><div><b>SmartMeter assistant</b><small>sees your readings, bills and events</small></div><button class="btn b2 sm" id="aiX" aria-label="Close">✕</button></div>
- <div class="aiMsgs" id="aiMsgs"><div class="aiM b">Hi! I'm the SmartMeter AI assistant. Ask me about your usage, your bill, voltage spikes or how to save energy.</div></div>
+<button class="aiFab" id="aiFab" aria-label="Ask Liana, the AI assistant"><span class="fav"><img src="liana.jpg" alt="" onerror="this.remove()"><i></i></span><span class="lbl">Ask Liana</span></button>
+<div class="aiBox" id="aiBox" role="dialog" aria-label="Liana, SmartMeter AI assistant">
+ <div class="aiHead"><div class="av"><img src="liana.jpg" alt="" onerror="this.remove()"></div><div><b>Liana · AI assistant</b><small><i class="dot"></i>online · sees your readings, bills and events</small></div><button class="btn b2 sm" id="aiX" aria-label="Close">✕</button></div>
+ <div class="aiMsgs" id="aiMsgs"><div class="aiM b">Hi, I'm Liana — your SmartMeter AI assistant 👋 Ask me about your usage, your bill, voltage spikes or how to save energy.</div></div>
  <div class="aiChips" id="aiChips"><button>How much will I pay this month?</button><button>What is using power right now?</button><button>Were there any voltage spikes?</button><button>How can I save on electricity?</button></div>
  <div class="aiIn"><input class="in" id="aiQ" maxlength="500" placeholder="Ask a question…" autocomplete="off"><button class="btn b1" id="aiSend" aria-label="Send">➤</button></div>
 </div>
@@ -878,7 +881,7 @@ function aiContext() {
   const st = S.state || {}, since = Math.max(0, ((L.wh || 0) - (st.paidWh || 0)) / 1000);
   const apps = Object.values(S.apps || {}).map((a) => `${a.name} ≈ ${a.p} W`).join(", ") || "none saved";
   const w = whatNow(+(L.p || 0));
-  return `You are a friendly AI assistant on the SmartMeter website: a DIY IoT electricity meter on ESP32 (ZMPT101B and ACS712 sensors, Firebase), a KBTU student project. Reply in English (switch to Russian or Kazakh only if the user writes in that language), briefly and to the point (up to 6 sentences or a short list), using the numbers from the data below. Money is in tenge (₸). Never make up data that isn't there; if data is missing, say so. Don't help with topics unrelated to electricity, the meter, bills and energy saving — politely steer the conversation back. Current date and time: ${new Date(sNow()).toLocaleString("en-GB")}.
+  return `Your name is Liana. You are a friendly AI assistant on the SmartMeter website: a DIY IoT electricity meter on ESP32 (ZMPT101B and ACS712 sensors, Firebase), a KBTU student project. Reply in English (switch to Russian or Kazakh only if the user writes in that language), briefly and to the point (up to 6 sentences or a short list), using the numbers from the data below. Money is in tenge (₸). Never make up data that isn't there; if data is missing, say so. Don't help with topics unrelated to electricity, the meter, bills and energy saving — politely steer the conversation back. Current date and time: ${new Date(sNow()).toLocaleString("en-GB")}.
 METER DATA NOW: voltage ${nf(L.u, 1)} V, current ${nf(L.i, 3)} A, active power ${nf(L.p, 1)} W, reactive ${nf(L.q, 1)} var, power factor ${nf(L.pf, 2)}, total accumulated ${nf((L.wh || 0) / 1000, 3)} kWh. The meter is ${L.ts && Date.now() + (S.off || 0) - L.ts < 30000 ? "online" : "offline"}.
 Probably running now: ${w.best ? w.best.name : "unknown appliance (" + nf(L.p, 0) + " W)"}. Saved appliances: ${apps}.
 TARIFF: ${nf(t, 2)} ₸/kWh. Limits: voltage ${c.uMin || 198}–${c.uMax || 242} V, power limit ${c.limitW || 1000} W.
@@ -892,7 +895,7 @@ function aiAdd(cls, text) { const d = document.createElement("div"); d.className
 let aiBusy = false;
 async function aiAsk(q) {
   q = (q || "").trim(); if (!q || aiBusy) return;
-  if (!S.user) { aiAdd("b", "Sign in to use the assistant."); return openAuth(); }
+  if (!S.user) { aiAdd("b", "Sign in to chat with Liana."); return openAuth(); }
   aiBusy = true; $("aiSend").disabled = true; $("aiQ").value = ""; $("aiChips").style.display = "none";
   aiAdd("u", q); const b = aiAdd("b", "Thinking…");
   try {
