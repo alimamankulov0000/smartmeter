@@ -35,6 +35,10 @@ td{padding:10px 0;border-bottom:1px solid #F0F0F2}td:first-child{color:var(--mu)
 .okc{width:88px;height:88px;border-radius:50%;background:rgba(52,199,89,.12);display:flex;align-items:center;justify-content:center;margin:6px auto 14px;animation:pop .4s ease}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .err{color:var(--red);font-size:14px;margin-top:12px;min-height:18px}
+.kq{display:flex;justify-content:center;margin:16px 0 4px}.kq canvas,.kq img{border-radius:14px;background:#fff;padding:10px;max-width:100%}
+.btn.k{background:#F14635;box-shadow:0 10px 24px rgba(241,70,53,.3)}.btn.g{background:var(--c2);color:var(--tx)}
+.alt{display:block;text-align:center;margin-top:14px;color:var(--blu);font-size:14px;cursor:pointer;background:none;border:0;width:100%;font-family:inherit}
+.note{background:#FFF8E6;border-radius:14px;padding:12px 14px;font-size:13px;color:#8A5300;margin-top:14px;line-height:1.5}
 .foot{margin-top:auto;padding-top:24px;color:var(--mu);font-size:12px;text-align:center;line-height:1.6}
 .foot a{color:var(--blu);text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -58,10 +62,11 @@ import { fb, TS } from "./firebase.js";
 const $ = (id) => document.getElementById(id);
 const nf = (n, d) => Number(n || 0).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
 const dt = (ms) => (ms ? new Date(ms).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—");
-const id = new URLSearchParams(location.search).get("i") || "";
+const qs = new URLSearchParams(location.search), id = qs.get("i") || "", mid = (qs.get("m") || "SM-001").toUpperCase();
+const P = (p) => "meters/" + mid + "/" + p;
 const no = id.slice(-6).toUpperCase();
 const box = $("box");
-let inv = null, busy = false, user = null;
+let inv = null, busy = false, user = null, demo = true;
 
 function show(html) { box.innerHTML = html; }
 function okScreen(v) {
@@ -72,13 +77,29 @@ function render() {
   if (!id || !/^[-\w]{10,40}$/.test(id)) return show('<p class="mu">Invalid bill link. Please scan the QR code again.</p>');
   if (!inv) return show('<p class="mu">Bill not found.</p>');
   if (inv.st === "paid") return okScreen(inv);
+  if (inv.st === "pending") return show(`<div class="done"><div class="okc" style="background:#FFF6E5"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C93400" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+  <h2 style="margin:0 0 6px">Payment sent</h2><p class="mu">Kaspi payment for bill No. ${no} (<b>${nf(inv.sum, 2)} ₸</b>) is waiting for the administrator to confirm it.</p></div>`);
   if (inv.st === "cancelled") return show(`<p class="mu">Bill No. ${no} was cancelled by the administrator.</p>`);
   if (busy) return;
   show(`<p class="mu">Bill No. ${no} · electricity</p><div class="sum">${nf(inv.sum, 2)} ₸</div>
   <table><tr><td>Period</td><td>${dt(inv.tf)} — ${dt(inv.tc)}</td></tr><tr><td>Usage</td><td>${nf((inv.b - inv.a) / 1000, 3)} kWh</td></tr><tr><td>Tariff</td><td>${nf(inv.tr, 2)} ₸/kWh</td></tr></table>
-  <div class="card"><div><small>Test card</small><span>•••• 4242</span></div><svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><rect width="40" height="28" rx="5" fill="#fff" opacity=".25"/><rect x="6" y="9" width="11" height="9" rx="2" fill="#FFD60A"/></svg></div>
-  <button class="btn" id="go">Pay ${nf(inv.sum, 2)} ₸</button><p class="err" id="err"></p>`);
-  $("go").onclick = pay;
+  ${demo ? `<div class="card"><div><small>Test card</small><span>•••• 4242</span></div><svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><rect width="40" height="28" rx="5" fill="#fff" opacity=".25"/><rect x="6" y="9" width="11" height="9" rx="2" fill="#FFD60A"/></svg></div>
+  <button class="btn" id="go">Pay ${nf(inv.sum, 2)} ₸</button>` :
+  `<div class="kq"><img src="kaspi-qr.png" width="220" height="220" alt="Kaspi QR code"></div><p class="mu" style="text-align:center;margin:4px 0 0">${K.name} · ${K.owner}</p>
+  <a class="btn k" href="${K.url}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open Kaspi and pay</a>
+  <div class="note">In Kaspi enter exactly <b>${nf(inv.sum, 2)} ₸</b>. On a computer, scan the QR above with the Kaspi app.</div>
+  <button class="btn g" id="kd">I've paid</button><button class="alt" id="sw">Test payment without money (demo)</button>`}<p class="err" id="err"></p>`);
+  if (demo) $("go").onclick = pay; else $("kd").onclick = kaspiDone;
+}
+async function kaspiDone() {
+  if (!confirm("Did you pay " + nf(inv.sum, 2) + " ₸ in Kaspi?")) return;
+  $("kd").disabled = true;
+  try {
+    if (!user) await fb.anon();
+    const u = user || (await new Promise((r) => { const t = setInterval(() => { if (user) { clearInterval(t); r(user); } }, 50); }));
+    await fb.update({ [P("billing/invoices/" + id + "/st")]: "pending", [P("billing/invoices/" + id + "/method")]: "kaspi",
+      [P("billing/invoices/" + id + "/tq")]: TS(), [P("billing/invoices/" + id + "/claimedBy")]: u.uid });
+  } catch (e) { $("kd").disabled = false; $("err").textContent = "Error: " + (e?.message || e); }
 }
 async function pay() {
   busy = true;
@@ -89,9 +110,9 @@ async function pay() {
     if (!user) await fb.anon();
     await step(1); await step(2); await step(3);
     $("s4").className = "on";
-    await fb.update({ ["billing/invoices/" + id + "/st"]: "paid", ["billing/invoices/" + id + "/tp"]: TS(), ["billing/invoices/" + id + "/method"]: "sandbox",
-      ["billing/invoices/" + id + "/paidBy"]: (user || (await new Promise((r) => { const t = setInterval(() => { if (user) { clearInterval(t); r(user); } }, 50); }))).uid,
-      "billing/state": { paidWh: inv.b, from: inv.tc } });
+    await fb.update({ [P("billing/invoices/" + id + "/st")]: "paid", [P("billing/invoices/" + id + "/tp")]: TS(), [P("billing/invoices/" + id + "/method")]: "sandbox",
+      [P("billing/invoices/" + id + "/paidBy")]: (user || (await new Promise((r) => { const t = setInterval(() => { if (user) { clearInterval(t); r(user); } }, 50); }))).uid,
+      [P("billing/state")]: { paidWh: inv.b, from: inv.tc } });
     $("s4").className = "ok"; $("s4").firstChild.textContent = "✓";
     setTimeout(() => { busy = false; okScreen(inv); }, 500);
   } catch (e) {
@@ -100,8 +121,13 @@ async function pay() {
     setTimeout(() => { render(); if ($("err")) $("err").textContent = msg; }, 300);
   }
 }
-fb.onAuth((u) => (user = u));
-if (id && /^[-\w]{10,40}$/.test(id)) fb.watch("billing/invoices/" + id, (v) => { inv = v; if (!busy) render(); });
-else render();
+let started = false;
+fb.onAuth(async (u) => {
+  user = u;
+  if (!u) { try { await fb.anon(); } catch (e) { show('<p class="mu">Anonymous sign-in is disabled in Firebase.</p>'); } return; }
+  if (started) return; started = true;
+  if (id && /^[-\w]{10,40}$/.test(id) && /^[A-Z0-9-]{3,20}$/.test(mid)) fb.watch(P("billing/invoices/" + id), (v) => { inv = v; if (!busy) render(); });
+  else render();
+});
 </script>
 </body></html>
