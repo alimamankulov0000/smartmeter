@@ -7,7 +7,7 @@ let modelP = null;
 async function getModel(system) {
   const [{ initializeApp }, ai, ac] = await Promise.all([import(G("firebase-app")), import(G("firebase-ai")), import(G("firebase-app-check"))]);
   const app = initializeApp(firebaseConfig, "smartmeter-ai");
-  if (aiConfig.recaptchaKey) ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(aiConfig.recaptchaKey), isTokenAutoRefreshEnabled: true });
+  if (aiConfig.recaptchaKey) ac.initializeAppCheck(app, { provider: aiConfig.enterprise ? new ac.ReCaptchaEnterpriseProvider(aiConfig.recaptchaKey) : new ac.ReCaptchaV3Provider(aiConfig.recaptchaKey), isTokenAutoRefreshEnabled: true });
   const svc = ai.getAI(app, { backend: new ai.GoogleAIBackend() });
   let lastErr;
   for (const name of aiConfig.models) {
